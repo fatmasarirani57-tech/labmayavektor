@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>LAB VEKTOR — Laboratorium Maya Interaktif</title>
+<style>
+  :root{
+    --slate-950:#020617;
+    --slate-900:#0f172a;
+    --slate-800:#1e293b;
+    --slate-700:#334155;
+    --slate-600:#475569;
+    --slate-500:#64748b;
+    --slate-400:#94a3b8;
+    --slate-300:#cbd5e1;
+    --slate-200:#e2e8f0;
+    --cyan-400:#22d3ee;
+    --cyan-500:#06b6d4;
+    --cyan-600:#0891b2;
+    --pink-300:#f9a8d4;
+    --pink-400:#f472b6;
+    --pink-500:#ec4899;
+    --blue-400:#60a5fa;
+    --blue-500:#3b82f6;
+    --emerald-400:#34d399;
+    --emerald-500:#10b981;
+    --emerald-900:#064e3b;
+    --orange-400:#fb923c;
+    --orange-500:#f97316;
+    --orange-900:#7c2d12;
+    --purple-400:#c084fc;
+    --purple-500:#a855f7;
+    --red-400:#f87171;
+    --red-500:#ef4444;
+    --red-900:#7f1d1d;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:#000;}
+  body{
+    width:100vw;height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none;
+    color:var(--slate-200);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  #app{width:100%;height:100%;display:flex;justify-content:center;align-items:center;}
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+
+  /* ---- Kartu utama beraspek rasio 16:9 ---- */
+  .card16{
+    position:relative;background:var(--slate-900);
+    display:flex;flex-direction:column;
+    box-shadow:0 25px 60px rgba(0,0,0,.6);
+    overflow:hidden;
+    aspect-ratio:16/9;width:100%;max-height:100vh;max-width:177.78vh;
+  }
+
+  /* ---- Splash Screen ---- */
+  .splash{align-items:center;justify-content:center;text-align:center;padding:24px;}
+  .splash-glow{
+    position:absolute;top:50%;left:50%;width:80vh;height:80vh;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:rgba(8,145,178,.20);filter:blur(80px);pointer-events:none;
+  }
+  .splash-icon-wrap{position:relative;margin-bottom:28px;z-index:1;}
+  .splash-icon{
+    width:180px;height:180px;border-radius:50%;background:var(--slate-800);
+    display:flex;align-items:center;justify-content:center;
+    border:4px solid var(--slate-700);box-shadow:0 20px 40px rgba(0,0,0,.5);
+    transition:all .7s ease;
+  }
+  .splash-icon.loading{animation:pulse 1.6s ease-in-out infinite;}
+  .splash-icon.ready{transform:scale(1.1);border-color:var(--cyan-500);box-shadow:0 0 40px rgba(34,211,238,.35);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+  .splash h1{font-size:2.6rem;font-weight:800;color:#fff;letter-spacing:.05em;margin:0 0 6px;z-index:1;}
+  .splash h1 span{color:var(--cyan-400);}
+  .splash p.sub{color:var(--slate-400);margin:0 0 44px;font-size:1.05rem;z-index:1;}
+  .loading-wrap{width:260px;display:flex;flex-direction:column;align-items:center;z-index:1;}
+  .loading-track{width:100%;height:10px;background:var(--slate-800);border-radius:999px;overflow:hidden;border:1px solid var(--slate-700);box-shadow:inset 0 2px 4px rgba(0,0,0,.4);}
+  .loading-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan-600),var(--cyan-400));transition:width .08s linear;}
+  .loading-text{color:var(--cyan-400);font-family:monospace;font-size:.85rem;margin-top:10px;animation:pulse 1.6s ease-in-out infinite;}
+  .btn-mulai{
+    z-index:1;padding:14px 34px;background:var(--cyan-500);color:var(--slate-900);
+    font-weight:800;border:none;border-radius:999px;font-size:1.15rem;
+    box-shadow:0 0 20px rgba(34,211,238,.4);transition:all .2s ease;
+    display:flex;align-items:center;gap:8px;
+  }
+  .btn-mulai:hover{background:var(--cyan-400);box-shadow:0 0 30px rgba(34,211,238,.6);transform:scale(1.05);}
+  .btn-mulai:active{transform:scale(.95);}
+
+  /* ---- Header & Tabs ---- */
+  header.app-header{
+    height:56px;flex:none;display:flex;align-items:center;padding:0 16px;
+    background:var(--slate-950);border-bottom:1px solid var(--slate-700);gap:32px;
+  }
+  .logo{display:flex;align-items:center;gap:8px;}
+  .logo h1{color:#fff;font-weight:800;font-size:1.1rem;letter-spacing:.03em;margin:0;}
+  .logo h1 span{color:var(--cyan-400);}
+  nav.tabs{display:flex;gap:4px;}
+  .tab-btn{
+    padding:8px 16px;margin-top:8px;border:none;background:transparent;color:var(--slate-400);
+    font-weight:500;font-size:.9rem;border-radius:8px 8px 0 0;transition:all .15s ease;
+  }
+  .tab-btn:hover{color:var(--slate-200);background:rgba(30,41,59,.5);}
+  .tab-btn.active{background:var(--slate-800);color:var(--cyan-400);border-top:2px solid var(--cyan-400);}
+
+  main#tab-content{flex:1;min-height:0;background:var(--slate-900);overflow:hidden;}
+
+  /* ---- Tab isi generik (Teori/Prosedur/LKPD) ---- */
+  .tab-scroll{padding:28px;height:100%;overflow-y:auto;}
+  .tab-scroll h2{color:var(--cyan-400);font-size:1.4rem;font-weight:700;margin:0 0 16px;}
+  .box{background:var(--slate-800);padding:16px;border-radius:10px;border:1px solid var(--slate-700);margin-bottom:16px;}
+  .box h3{margin:0 0 8px;font-weight:600;}
+  .box ul{margin:8px 0 0;padding-left:20px;color:var(--slate-300);}
+  .box ul li{margin-bottom:6px;}
+  .vek-kolom{
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+    vertical-align:middle;margin:0 4px;border-left:2px solid var(--slate-400);border-right:2px solid var(--slate-400);
+    border-radius:8px;padding:2px 8px;font-size:.9rem;line-height:1.2;
+    background:rgba(15,23,42,.5);font-family:monospace;
+  }
+  ol.prosedur{padding-left:20px;font-size:1.05rem;color:var(--slate-300);line-height:1.9;}
+
+  /* ---- Tab Simulasi ---- */
+  .sim-wrap{display:flex;height:100%;width:100%;}
+  .sim-sidebar{width:300px;flex:none;background:var(--slate-800);border-right:1px solid var(--slate-700);padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+  .sim-title{text-align:center;font-weight:700;font-size:1.15rem;color:var(--slate-100);border-bottom:1px solid var(--slate-600);padding-bottom:8px;}
+  .ctrl-box{display:flex;flex-direction:column;gap:10px;background:rgba(15,23,42,.5);padding:14px;border-radius:10px;font-size:.88rem;}
+  .ctrl-row{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .ctrl-row input{width:16px;height:16px;}
+  .ctrl-row.sep{padding-top:10px;border-top:1px solid var(--slate-700);}
+  .vec-data{padding:12px;border-radius:10px;background:rgba(15,23,42,.5);}
+  .vec-data.a{border-left:4px solid var(--pink-500);}
+  .vec-data.b{border-left:4px solid var(--blue-500);}
+  .vec-data.r{border-left:4px solid var(--emerald-500);background:rgba(6,78,59,.3);}
+  .vec-data.d{border-left:4px solid var(--orange-500);background:rgba(124,45,18,.3);}
+  .vec-data h3{margin:0 0 8px;font-weight:700;}
+  .vec-data.a h3{color:var(--pink-400);}
+  .vec-data.b h3{color:var(--blue-400);}
+  .vec-data.r h3{color:var(--emerald-400);}
+  .vec-data.d h3{color:var(--orange-400);}
+  .vec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.75rem;}
+  .vec-grid > div{background:var(--slate-800);padding:6px;border-radius:6px;text-align:center;}
+  .vec-grid > div span{color:#fff;font-family:monospace;}
+  .btn-reset{
+    margin-top:auto;width:100%;background:var(--slate-700);color:#fff;font-weight:700;
+    padding:12px;border-radius:10px;border:1px solid var(--slate-500);
+    display:flex;justify-content:center;align-items:center;gap:8px;transition:background .15s;
+  }
+  .btn-reset:hover{background:var(--slate-600);}
+  .sim-canvas{flex:1;position:relative;background:var(--slate-950);overflow:hidden;cursor:crosshair;}
+  .sim-canvas svg{width:100%;height:100%;touch-action:none;}
+  .sim-hint{
+    position:absolute;top:16px;right:16px;background:rgba(15,23,42,.8);padding:8px 10px;
+    border-radius:6px;color:var(--slate-400);font-size:.72rem;pointer-events:none;border:1px solid var(--slate-700);
+  }
+
+  /* ---- Tab LKPD ---- */
+  .lkpd-card{background:var(--slate-800);padding:24px;border-radius:14px;border:1px solid var(--slate-700);max-width:720px;display:flex;flex-direction:column;gap:22px;}
+  .soal h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+  .soal-input-row{display:flex;align-items:center;gap:10px;margin-top:8px;}
+  .soal-input-row span{font-family:monospace;font-weight:700;}
+  .soal-input-row input{
+    background:var(--slate-900);border:1px solid var(--slate-600);border-radius:6px;padding:6px 10px;
+    width:90px;color:#fff;
+  }
+  .soal-input-row input:focus{outline:none;border-color:var(--cyan-500);}
+  .btn-cek{
+    align-self:flex-start;background:var(--cyan-600);color:#fff;font-weight:700;border:none;
+    padding:10px 24px;border-radius:8px;transition:background .15s;
+  }
+  .btn-cek:hover{background:var(--cyan-500);}
+  .feedback{padding:14px;border-radius:10px;font-weight:600;}
+  .feedback.success{background:rgba(6,78,59,.5);color:var(--emerald-400);border:1px solid var(--emerald-500);}
+  .feedback.error{background:rgba(127,29,29,.5);color:var(--red-400);border:1px solid var(--red-500);}
+
+  /* ---- Tab Pengembang ---- */
+  .dev-wrap{padding:24px;height:100%;overflow-y:auto;display:flex;align-items:center;justify-content:center;background:var(--slate-950);}
+  .dev-card{position:relative;background:var(--slate-900);padding:40px;border-radius:20px;border:1px solid rgba(51,65,85,.5);box-shadow:0 25px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;max-width:480px;width:100%;}
+  .dev-avatar-wrap{position:relative;margin-bottom:22px;}
+  .dev-avatar{width:112px;height:112px;background:var(--slate-800);border-radius:50%;border:2px solid var(--slate-700);display:flex;align-items:center;justify-content:center;box-shadow:0 15px 30px rgba(0,0,0,.5);}
+  .dev-eyebrow{color:var(--cyan-400);font-weight:700;letter-spacing:.15em;font-size:.72rem;text-transform:uppercase;margin-bottom:8px;}
+  .dev-name{font-size:1.55rem;font-weight:900;margin:0 0 22px;background:linear-gradient(90deg,#67e8f9,#fff,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.3;}
+  .dev-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:26px;}
+  .dev-badge{padding:8px 16px;border-radius:999px;background:rgba(30,41,59,.8);border:1px solid var(--slate-600);display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--slate-200);}
+  .dev-quote{padding:14px;background:rgba(30,41,59,.5);border-radius:12px;border:1px solid rgba(51,65,85,.5);font-size:.9rem;color:var(--slate-300);line-height:1.6;font-style:italic;}
+  .dev-footer{margin-top:26px;padding-top:14px;width:100%;border-top:1px solid rgba(51,65,85,.8);display:flex;align-items:center;justify-content:center;gap:8px;font-size:.72rem;color:var(--slate-500);font-family:monospace;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   SISTEM AUDIO SEDERHANA (Web Audio API — 100% offline, bawaan browser)
+   ============================================================ */
+let audioCtx = null;
+function initAudio(){
+  if(!audioCtx){
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, type='sine', duration=0.1, vol=0.1){
+  try{
+    if(!audioCtx) initAudio();
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }catch(e){ console.error('Audio error', e); }
+}
+const sfx = {
+  click: () => playTone(600, 'sine', 0.1, 0.1),
+  drag: () => playTone(300, 'triangle', 0.05, 0.05),
+  drop: () => playTone(500, 'square', 0.15, 0.1),
+  reset: () => { playTone(300,'sine',0.1,0.1); setTimeout(()=>playTone(400,'sine',0.1,0.1),100); },
+  success: () => { playTone(523.25,'sine',0.1,0.1); setTimeout(()=>playTone(659.25,'sine',0.1,0.1),100); setTimeout(()=>playTone(783.99,'sine',0.2,0.1),200); },
+  error: () => playTone(150, 'sawtooth', 0.3, 0.1)
+};
+
+/* ============================================================
+   STATE APLIKASI
+   ============================================================ */
+const state = {
+  appState: 'loading', // loading, ready, running
+  loadingProgress: 0,
+  activeTab: 'simulasi',
+  vecA: { x: 5, y: 3 },
+  vecB: { x: -2, y: 4 },
+  showResultant: false,
+  showComponents: false,
+  showDiff: false,
+  showParallelogram: false,
+  dragging: null, // 'A' | 'B' | null
+  lkpd: { q1:'', q2:'', q3:'', feedback:null }
+};
+
+function calcMagAndAngle(vec){
+  const mag = Math.sqrt(vec.x*vec.x + vec.y*vec.y);
+  let angle = Math.atan2(vec.y, vec.x) * (180/Math.PI);
+  if(angle < 0) angle += 360;
+  return { mag: mag.toFixed(1), angle: angle.toFixed(1) };
+}
+
+function vektorKolom(top, bot){
+  return `<span class="vek-kolom"><span>${top}</span><span>${bot}</span></span>`;
+}
+
+/* ============================================================
+   ICON SVG INLINE (tanpa dependensi file gambar eksternal)
+   ============================================================ */
+const ICON_ZAP = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+const ICON_ZAP_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
+const ICON_ARROW_RIGHT = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+const ICON_RESET = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+const ICON_ZAP_SMALL = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+const ICON_CHECK = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+const ICON_USER = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="url(#devGradient)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="devGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+const ICON_CODE = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+
+/* ============================================================
+   RENDER: SPLASH SCREEN
+   ============================================================ */
+function renderSplash(){
+  return `
+  <div class="card16 splash">
+    <div class="splash-glow"></div>
+    <div class="splash-icon-wrap">
+      <div class="splash-icon ${state.appState==='loading' ? 'loading':'ready'}">${ICON_ZAP}</div>
+    </div>
+    <h1>LAB<span>VEKTOR</span></h1>
+    <p class="sub">Laboratorium Maya Interaktif Fase F</p>
+    ${state.appState === 'loading' ? `
+      <div class="loading-wrap">
+        <div class="loading-track"><div id="loading-fill" class="loading-fill" style="width:${state.loadingProgress}%"></div></div>
+        <p id="loading-text" class="loading-text">Memuat Komponen... ${state.loadingProgress}%</p>
+      </div>
+    ` : `
+      <button class="btn-mulai" data-action="mulai">Mulai Simulasi ${ICON_ARROW_RIGHT}</button>
+    `}
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: TAB TEORI
+   ============================================================ */
+function renderTeori(){
+  return `
+  <div class="tab-scroll">
+    <h2>Teori Vektor (Fase F)</h2>
+    <p><strong>Vektor</strong> adalah besaran yang memiliki nilai (magnitudo) dan arah. Vektor memegang peran penting dalam fisika dan matematika geometri.</p>
+
+    <div class="box">
+      <h3 style="color:var(--pink-400)">1. Menyatakan Vektor pada Bidang Datar</h3>
+      <p>Pada bidang datar (2D), sebuah vektor dapat dinyatakan dalam beberapa bentuk notasi:</p>
+      <ul>
+        <li><strong>Vektor Kolom:</strong> v = ${vektorKolom('x','y')}</li>
+        <li><strong>Vektor Basis:</strong> v = xî + yĵ (di mana î dan ĵ adalah vektor satuan sumbu X dan Y).</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h3 style="color:var(--emerald-400)">2. Operasi Aljabar pada Vektor</h3>
+      <ul>
+        <li><strong>Penjumlahan:</strong> A + B = ${vektorKolom('xA + xB','yA + yB')}</li>
+        <li><strong>Pengurangan (Selisih):</strong> A - B = A + (-B) = ${vektorKolom('xA - xB','yA - yB')}</li>
+        <li><strong>Perkalian Skalar:</strong> k · A = ${vektorKolom('k · xA','k · yA')} (di mana k adalah bilangan riil).</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h3 style="color:var(--orange-400)">3. Pembuktian Geometris dengan Vektor</h3>
+      <p style="color:var(--slate-300)">
+        Operasi aljabar vektor dapat digunakan untuk membuktikan sifat-sifat geometri bangun datar.
+        <br/><br/>
+        <strong>Contoh Pembuktian:</strong> "Diagonal sebuah jajaran genjang saling membagi dua sama panjang."
+        <br/>
+        Jika sisi jajaran genjang dibentuk oleh vektor <strong>A</strong> dan <strong>B</strong>, maka diagonal utamanya adalah <strong>R = A + B</strong> dan diagonal lainnya berarah sejajar dengan <strong>A - B</strong>. Titik perpotongannya secara presisi berada di posisi <strong>1/2(A + B)</strong>. Anda dapat melihat ini dengan mengaktifkan mode "Bukti Geometri" di Simulasi.
+      </p>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: TAB PROSEDUR
+   ============================================================ */
+function renderProsedur(){
+  return `
+  <div class="tab-scroll">
+    <h2>Prosedur Penggunaan</h2>
+    <ol class="prosedur">
+      <li>Buka tab <strong>Simulasi</strong>.</li>
+      <li>Anda akan melihat sebuah sistem koordinat Kartesius dengan dua vektor utama: <span style="color:var(--pink-400);font-weight:700">Vektor A</span> dan <span style="color:var(--blue-400);font-weight:700">Vektor B</span>.</li>
+      <li>Gunakan mouse atau sentuhan jari untuk <strong>mengklik dan menarik (drag) ujung panah</strong> dari masing-masing vektor untuk melakukan perubahan nilai.</li>
+      <li>Centang <strong>"Resultan (A+B)"</strong> untuk mensimulasikan operasi penjumlahan aljabar vektor.</li>
+      <li>Centang <strong>"Selisih (A-B)"</strong> untuk melihat hasil dari operasi aljabar pengurangan vektor.</li>
+      <li>Centang <strong>"Bukti Geometri Jajaran Genjang"</strong> untuk menganalisis sifat jajaran genjang (diagonal yang memotong di titik tengah).</li>
+      <li>Gunakan tab <strong>LKPD</strong> untuk menguji pemahaman matematis Anda.</li>
+    </ol>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: GRID SVG
+   ============================================================ */
+function renderGridLines(){
+  let out = '';
+  for(let i=-16;i<=16;i++){
+    out += `<line x1="${i}" y1="-9" x2="${i}" y2="9" stroke="${i===0?'#64748b':'#334155'}" stroke-width="${i===0?'0.1':'0.03'}" />`;
+  }
+  for(let i=-9;i<=9;i++){
+    out += `<line x1="-16" y1="${i}" x2="16" y2="${i}" stroke="${i===0?'#64748b':'#334155'}" stroke-width="${i===0?'0.1':'0.03'}" />`;
+  }
+  return out;
+}
+
+/* ============================================================
+   RENDER: TAB SIMULASI
+   ============================================================ */
+function renderSimulasi(){
+  const { vecA, vecB } = state;
+  const vecR = { x: vecA.x + vecB.x, y: vecA.y + vecB.y };
+  const vecDiff = { x: vecA.x - vecB.x, y: vecA.y - vecB.y };
+  const statA = calcMagAndAngle(vecA);
+  const statB = calcMagAndAngle(vecB);
+  const statR = calcMagAndAngle(vecR);
+  const statDiff = calcMagAndAngle(vecDiff);
+
+  return `
+  <div class="sim-wrap">
+    <div class="sim-sidebar">
+      <div class="sim-title">Kontrol Simulasi</div>
+
+      <div class="ctrl-box">
+        <label class="ctrl-row">
+          <input type="checkbox" data-action="toggle-components" ${state.showComponents?'checked':''} style="accent-color:var(--cyan-500)"/>
+          <span>Komponen (x, y)</span>
+        </label>
+        <label class="ctrl-row">
+          <input type="checkbox" data-action="toggle-resultant" ${state.showResultant?'checked':''} style="accent-color:var(--emerald-500)"/>
+          <span>Resultan (A + B)</span>
+        </label>
+        <label class="ctrl-row">
+          <input type="checkbox" data-action="toggle-diff" ${state.showDiff?'checked':''} style="accent-color:var(--orange-500)"/>
+          <span>Selisih (A - B)</span>
+        </label>
+        <label class="ctrl-row sep">
+          <input type="checkbox" data-action="toggle-parallelogram" ${state.showParallelogram?'checked':''} style="accent-color:var(--purple-500)"/>
+          <span>Bukti Geometri Jajaran Genjang</span>
+        </label>
+      </div>
+
+      <div class="vec-data a">
+        <h3>Vektor A</h3>
+        <div class="vec-grid">
+          <div>X: <span>${vecA.x}</span></div>
+          <div>Y: <span>${vecA.y}</span></div>
+          <div>|A|: <span>${statA.mag}</span></div>
+          <div>θ: <span>${statA.angle}°</span></div>
+        </div>
+      </div>
+
+      <div class="vec-data b">
+        <h3>Vektor B</h3>
+        <div class="vec-grid">
+          <div>X: <span>${vecB.x}</span></div>
+          <div>Y: <span>${vecB.y}</span></div>
+          <div>|B|: <span>${statB.mag}</span></div>
+          <div>θ: <span>${statB.angle}°</span></div>
+        </div>
+      </div>
+
+      ${state.showResultant ? `
+      <div class="vec-data r">
+        <h3>Resultan (A+B)</h3>
+        <div class="vec-grid">
+          <div>X: <span>${vecR.x}</span></div>
+          <div>Y: <span>${vecR.y}</span></div>
+          <div>|R|: <span>${statR.mag}</span></div>
+          <div>θ: <span>${statR.angle}°</span></div>
+        </div>
+      </div>` : ''}
+
+      ${state.showDiff ? `
+      <div class="vec-data d">
+        <h3>Selisih (A-B)</h3>
+        <div class="vec-grid">
+          <div>X: <span>${vecDiff.x}</span></div>
+          <div>Y: <span>${vecDiff.y}</span></div>
+          <div>|A-B|: <span>${statDiff.mag}</span></div>
+          <div>θ: <span>${statDiff.angle}°</span></div>
+        </div>
+      </div>` : ''}
+
+      <button class="btn-reset" data-action="reset">${ICON_RESET} Reset Simulasi</button>
+    </div>
+
+    <div class="sim-canvas">
+      <svg id="vektor-svg" viewBox="-16 -9 32 18" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ec4899" /></marker>
+          <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6" /></marker>
+          <marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981" /></marker>
+          <marker id="arrowDiff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f97316" /></marker>
+        </defs>
+        <g transform="scale(1, -1)">
+          ${renderGridLines()}
+
+          ${state.showComponents ? `
+          <g stroke-dasharray="0.3 0.3" stroke-width="0.1">
+            <line x1="${vecA.x}" y1="0" x2="${vecA.x}" y2="${vecA.y}" stroke="#ec4899" opacity="0.6" />
+            <line x1="0" y1="${vecA.y}" x2="${vecA.x}" y2="${vecA.y}" stroke="#ec4899" opacity="0.6" />
+            <line x1="${vecB.x}" y1="0" x2="${vecB.x}" y2="${vecB.y}" stroke="#3b82f6" opacity="0.6" />
+            <line x1="0" y1="${vecB.y}" x2="${vecB.x}" y2="${vecB.y}" stroke="#3b82f6" opacity="0.6" />
+          </g>` : ''}
+
+          ${state.showParallelogram ? `
+          <g>
+            <line x1="${vecA.x}" y1="${vecA.y}" x2="${vecR.x}" y2="${vecR.y}" stroke="#94a3b8" stroke-width="0.1" stroke-dasharray="0.4 0.4" />
+            <line x1="${vecB.x}" y1="${vecB.y}" x2="${vecR.x}" y2="${vecR.y}" stroke="#94a3b8" stroke-width="0.1" stroke-dasharray="0.4 0.4" />
+            <line x1="0" y1="0" x2="${vecR.x}" y2="${vecR.y}" stroke="#c084fc" stroke-width="0.1" stroke-dasharray="0.2 0.2" />
+            <line x1="${vecB.x}" y1="${vecB.y}" x2="${vecA.x}" y2="${vecA.y}" stroke="#c084fc" stroke-width="0.1" stroke-dasharray="0.2 0.2" />
+            <circle cx="${vecR.x/2}" cy="${vecR.y/2}" r="0.25" fill="#e879f9" />
+            <text x="${(vecR.x/2)+0.5}" y="${(vecR.y/2)-0.5}" fill="#e879f9" font-size="0.7" transform="scale(1, -1) translate(0, ${-(vecR.y)+1})">Titik Tengah (A+B)/2</text>
+          </g>` : ''}
+
+          ${state.showResultant && !state.showParallelogram ? `
+          <g>
+            <line x1="${vecA.x}" y1="${vecA.y}" x2="${vecR.x}" y2="${vecR.y}" stroke="#64748b" stroke-width="0.1" stroke-dasharray="0.4 0.4" />
+            <line x1="${vecB.x}" y1="${vecB.y}" x2="${vecR.x}" y2="${vecR.y}" stroke="#64748b" stroke-width="0.1" stroke-dasharray="0.4 0.4" />
+          </g>` : ''}
+
+          ${state.showResultant ? `<line x1="0" y1="0" x2="${vecR.x}" y2="${vecR.y}" stroke="#10b981" stroke-width="0.25" marker-end="url(#arrowR)" />` : ''}
+
+          ${state.showDiff ? `
+          <g>
+            <line x1="0" y1="0" x2="${vecDiff.x}" y2="${vecDiff.y}" stroke="#f97316" stroke-width="0.25" marker-end="url(#arrowDiff)" />
+            <line x1="${vecB.x}" y1="${vecB.y}" x2="${vecA.x}" y2="${vecA.y}" stroke="#f97316" stroke-width="0.08" stroke-dasharray="0.2 0.2" opacity="0.6"/>
+          </g>` : ''}
+
+          <g>
+            <line x1="0" y1="0" x2="${vecA.x}" y2="${vecA.y}" stroke="#ec4899" stroke-width="0.2" marker-end="url(#arrowA)" />
+            <circle cx="${vecA.x}" cy="${vecA.y}" r="0.8" fill="${state.dragging==='A' ? 'rgba(236,72,153,0.5)' : 'transparent'}" style="cursor:pointer" data-vector="A" />
+          </g>
+          <g>
+            <line x1="0" y1="0" x2="${vecB.x}" y2="${vecB.y}" stroke="#3b82f6" stroke-width="0.2" marker-end="url(#arrowB)" />
+            <circle cx="${vecB.x}" cy="${vecB.y}" r="0.8" fill="${state.dragging==='B' ? 'rgba(59,130,246,0.5)' : 'transparent'}" style="cursor:pointer" data-vector="B" />
+          </g>
+        </g>
+      </svg>
+      <div class="sim-hint">Tarik (Drag) ujung panah untuk mengubah vektor</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: TAB LKPD
+   ============================================================ */
+function renderLKPD(){
+  const f = state.lkpd.feedback;
+  return `
+  <div class="tab-scroll">
+    <h2>Lembar Kerja Peserta Didik (LKPD)</h2>
+    <div class="lkpd-card">
+      <p style="color:var(--slate-300);margin:0">Selesaikan persoalan berikut dengan operasi aljabar vektor. Buktikan perhitunganmu di tab Simulasi!</p>
+
+      <div class="soal">
+        <h3>Soal 1</h3>
+        <p>Atur Vektor A pada posisi ${vektorKolom('3','4')}. Berapakah panjang (Magnitudo) dari Vektor A tersebut?</p>
+        <div class="soal-input-row">
+          <span style="color:var(--pink-400)">|A| = </span>
+          <input type="text" data-field="q1" value="${state.lkpd.q1}" placeholder="..." />
+        </div>
+      </div>
+
+      <div class="soal">
+        <h3>Soal 2 (Penjumlahan)</h3>
+        <p>Jika Vektor A = ${vektorKolom('5','2')} dan Vektor B = ${vektorKolom('7','3')}, hitunglah panjang (Magnitudo) dari Resultan R = A + B.</p>
+        <div class="soal-input-row">
+          <span style="color:var(--emerald-400)">|R| = </span>
+          <input type="text" data-field="q2" value="${state.lkpd.q2}" placeholder="..." />
+        </div>
+      </div>
+
+      <div class="soal">
+        <h3>Soal 3 (Pengurangan/Selisih)</h3>
+        <p>Jika Vektor A = ${vektorKolom('3','5')} dan Vektor B = ${vektorKolom('4','2')}. Tentukan nilai komponen X (Sumbu X) dari vektor (A - B)!</p>
+        <div class="soal-input-row">
+          <span style="color:var(--orange-400)">x dari (A-B) = </span>
+          <input type="text" data-field="q3" value="${state.lkpd.q3}" placeholder="..." />
+        </div>
+      </div>
+
+      <button class="btn-cek" data-action="check-lkpd">Cek Jawaban</button>
+
+      ${f ? `<div class="feedback ${f.type}">${f.text}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: TAB PENGEMBANG
+   ============================================================ */
+function renderPengembang(){
+  return `
+  <div class="dev-wrap">
+    <div class="dev-card">
+      <div class="dev-avatar-wrap"><div class="dev-avatar">${ICON_USER}</div></div>
+      <p class="dev-eyebrow">Pengembang Media Pembelajaran</p>
+      <h2 class="dev-name">Fatmasari Zul Mangga Rani, S. Pd.</h2>
+      <div class="dev-badges">
+        <div class="dev-badge">${ICON_ZAP_SMALL}<span>Lab Vektor Virtual</span></div>
+        <div class="dev-badge">${ICON_CHECK}<span>Fase F (SMA)</span></div>
+      </div>
+      <div class="dev-quote">"Aplikasi interaktif ini didedikasikan untuk membantu siswa-siswi SMA dalam mengeksplorasi dan memahami konsep vektor, komponen vektor, serta operasi aljabarnya secara visual, interaktif, dan menyenangkan."</div>
+      <div class="dev-footer">${ICON_CODE} Dibuat dengan HTML, CSS &amp; JavaScript murni (Offline)</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   DISPATCH TAB
+   ============================================================ */
+function renderActiveTabHTML(){
+  switch(state.activeTab){
+    case 'teori': return renderTeori();
+    case 'prosedur': return renderProsedur();
+    case 'simulasi': return renderSimulasi();
+    case 'lkpd': return renderLKPD();
+    case 'pengembang': return renderPengembang();
+    default: return renderSimulasi();
+  }
+}
+
+/* ============================================================
+   RENDER: SHELL UTAMA (header + tabs + konten)
+   ============================================================ */
+const TAB_LIST = ['teori','prosedur','simulasi','lkpd','pengembang'];
+const TAB_LABEL = { teori:'Teori', prosedur:'Prosedur', simulasi:'Simulasi', lkpd:'LKPD', pengembang:'Pengembang' };
+
+function renderMain(){
+  return `
+  <div class="card16">
+    <header class="app-header">
+      <div class="logo">${ICON_ZAP_LOGO}<h1>LAB<span>VEKTOR</span></h1></div>
+      <nav class="tabs">
+        ${TAB_LIST.map(t => `<button class="tab-btn ${state.activeTab===t?'active':''}" data-tab="${t}">${TAB_LABEL[t]}</button>`).join('')}
+      </nav>
+    </header>
+    <main id="tab-content">${renderActiveTabHTML()}</main>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER DISPATCHERS
+   ============================================================ */
+const appEl = document.getElementById('app');
+
+function renderFull(){
+  appEl.innerHTML = (state.appState !== 'running') ? renderSplash() : renderMain();
+}
+
+function renderTabOnly(){
+  const el = document.getElementById('tab-content');
+  if(el){ el.innerHTML = renderActiveTabHTML(); }
+  else { renderFull(); }
+}
+
+/* ============================================================
+   HANDLERS
+   ============================================================ */
+function handleMulai(){
+  initAudio();
+  sfx.success();
+  state.appState = 'running';
+  renderFull();
+}
+
+function handleTabChange(tab){
+  initAudio();
+  sfx.click();
+  state.activeTab = tab;
+  renderFull();
+}
+
+function handleReset(){
+  sfx.reset();
+  state.vecA = { x: 5, y: 3 };
+  state.vecB = { x: -2, y: 4 };
+  state.showResultant = false;
+  state.showComponents = false;
+  state.showDiff = false;
+  state.showParallelogram = false;
+  renderTabOnly();
+}
+
+function checkAnswers(){
+  initAudio();
+  const ans1 = state.lkpd.q1.trim().replace(',', '.');
+  const ans2 = state.lkpd.q2.trim();
+  const ans3 = state.lkpd.q3.trim();
+  let correct = 0;
+  if(ans1 === '5') correct++;
+  if(ans2 === '13') correct++;
+  if(ans3 === '-1') correct++;
+
+  if(correct === 3){
+    state.lkpd.feedback = { type:'success', text:'Luar Biasa! Semua jawaban tentang aljabar vektor benar.' };
+    sfx.success();
+  }else{
+    state.lkpd.feedback = { type:'error', text:`Cek kembali hitunganmu. (${correct}/3 benar)` };
+    sfx.error();
+  }
+  renderTabOnly();
+}
+
+/* ---- Drag logic untuk vektor SVG ---- */
+function getMouseCoords(e){
+  const svg = document.getElementById('vektor-svg');
+  if(!svg) return null;
+  let clientX, clientY;
+  if(e.touches && e.touches.length > 0){
+    clientX = e.touches[0].clientX; clientY = e.touches[0].clientY;
+  }else{
+    clientX = e.clientX; clientY = e.clientY;
+  }
+  const CTM = svg.getScreenCTM();
+  if(!CTM) return null;
+  const pt = svg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const svgP = pt.matrixTransform(CTM.inverse());
+  return { x: Math.round(svgP.x), y: Math.round(-svgP.y) };
+}
+
+let dragRAF = null;
+function scheduleTabUpdate(){
+  if(dragRAF) return;
+  dragRAF = requestAnimationFrame(() => { dragRAF = null; renderTabOnly(); });
+}
+
+function handlePointerDown(e, vectorName){
+  initAudio();
+  e.preventDefault();
+  state.dragging = vectorName;
+  sfx.click();
+  renderTabOnly();
+  window.addEventListener('mousemove', handlePointerMove);
+  window.addEventListener('mouseup', handlePointerUp);
+  window.addEventListener('touchmove', handlePointerMove, { passive:false });
+  window.addEventListener('touchend', handlePointerUp);
+}
+
+function handlePointerMove(e){
+  if(!state.dragging) return;
+  if(e.cancelable) e.preventDefault();
+  const coords = getMouseCoords(e);
+  if(!coords) return;
+  coords.x = Math.max(-15, Math.min(15, coords.x));
+  coords.y = Math.max(-8, Math.min(8, coords.y));
+
+  if(state.dragging === 'A' && (coords.x !== state.vecA.x || coords.y !== state.vecA.y)){
+    state.vecA = coords; sfx.drag(); scheduleTabUpdate();
+  }else if(state.dragging === 'B' && (coords.x !== state.vecB.x || coords.y !== state.vecB.y)){
+    state.vecB = coords; sfx.drag(); scheduleTabUpdate();
+  }
+}
+
+function handlePointerUp(){
+  if(state.dragging){
+    state.dragging = null;
+    sfx.drop();
+    renderTabOnly();
+  }
+  window.removeEventListener('mousemove', handlePointerMove);
+  window.removeEventListener('mouseup', handlePointerUp);
+  window.removeEventListener('touchmove', handlePointerMove);
+  window.removeEventListener('touchend', handlePointerUp);
+}
+
+/* ============================================================
+   DELEGASI EVENT (satu listener untuk seluruh #app)
+   ============================================================ */
+appEl.addEventListener('click', (e) => {
+  const mulai = e.target.closest('[data-action="mulai"]');
+  if(mulai){ handleMulai(); return; }
+
+  const tabBtn = e.target.closest('[data-tab]');
+  if(tabBtn){ handleTabChange(tabBtn.dataset.tab); return; }
+
+  const resetBtn = e.target.closest('[data-action="reset"]');
+  if(resetBtn){ handleReset(); return; }
+
+  const cekBtn = e.target.closest('[data-action="check-lkpd"]');
+  if(cekBtn){ checkAnswers(); return; }
+});
+
+appEl.addEventListener('change', (e) => {
+  const action = e.target.dataset && e.target.dataset.action;
+  if(action === 'toggle-components'){ sfx.click(); state.showComponents = !state.showComponents; renderTabOnly(); }
+  else if(action === 'toggle-resultant'){ sfx.click(); state.showResultant = !state.showResultant; renderTabOnly(); }
+  else if(action === 'toggle-diff'){ sfx.click(); state.showDiff = !state.showDiff; renderTabOnly(); }
+  else if(action === 'toggle-parallelogram'){ sfx.click(); state.showParallelogram = !state.showParallelogram; renderTabOnly(); }
+});
+
+appEl.addEventListener('input', (e) => {
+  const field = e.target.dataset && e.target.dataset.field;
+  if(field){ state.lkpd[field] = e.target.value; } // tidak re-render agar fokus/kursor input tidak hilang
+});
+
+appEl.addEventListener('mousedown', (e) => {
+  const v = e.target.closest('[data-vector]');
+  if(v){ handlePointerDown(e, v.dataset.vector); }
+});
+appEl.addEventListener('touchstart', (e) => {
+  const v = e.target.closest('[data-vector]');
+  if(v){ handlePointerDown(e, v.dataset.vector); }
+}, { passive:false });
+
+/* ============================================================
+   LOADING SPLASH SIMULATION
+   ============================================================ */
+function startLoading(){
+  const interval = setInterval(() => {
+    state.loadingProgress = Math.min(100, state.loadingProgress + 2);
+    if(state.loadingProgress >= 100){
+      clearInterval(interval);
+      state.appState = 'ready';
+      renderFull();
+    }else{
+      const fill = document.getElementById('loading-fill');
+      const txt = document.getElementById('loading-text');
+      if(fill) fill.style.width = state.loadingProgress + '%';
+      if(txt) txt.textContent = 'Memuat Komponen... ' + state.loadingProgress + '%';
+    }
+  }, 30);
+}
+
+/* ============================================================
+   INISIALISASI
+   ============================================================ */
+renderFull();
+startLoading();
+</script>
+</body>
+</html>
